@@ -246,6 +246,15 @@ main{max-width:1200px;margin:0 auto;padding:10px var(--gutter) 40px}
 .opt span{display:block;padding:8px 9px 10px;font-weight:800;font-size:12px;line-height:1.2;text-transform:uppercase}
 .fb-opts.list .opt span{padding:14px 12px;font-size:13px}
 .opt.on::after{content:"✓";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--navy);color:var(--cream);display:grid;place-items:center;font-size:12px;font-weight:900}
+
+.fb-opts.rows{grid-template-columns:1fr;gap:8px}
+.fb-opts.rows .opt{display:flex;align-items:center;gap:12px;padding:8px 42px 8px 8px}
+.fb-opts.rows .opt picture{flex:none;width:76px;height:76px;border-radius:12px;overflow:hidden}
+.fb-opts.rows .opt picture img{width:100%;height:100%}
+.fb-opts.rows .opt .o-ph{flex:none;width:76px;height:76px;padding:0;border-radius:12px}
+.fb-opts.rows .opt .o-nm{flex:1;min-width:0;padding:0;font-size:13.5px}
+.opt .o-ds{display:block;margin-top:4px;font-weight:500;font-size:12.5px;line-height:1.35;letter-spacing:0;text-transform:none;color:var(--navy-2)}
+.fb-opts.rows .opt.on::after{top:50%;right:12px;margin-top:-11px}
 .fb-back{display:inline-flex;align-items:center;gap:6px;margin-top:18px;padding:10px 0;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-2)}
 .fb-recap{list-style:none;display:grid;gap:8px;margin-top:18px;animation:up .4s var(--ease) both}
 .fb-recap button{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:16px;background:var(--white);border:1px solid var(--line);text-align:left}
@@ -1208,6 +1217,8 @@ $("dishBody").addEventListener("click", e => {
 const optLabel = k => { const d = byId[baseOf(k)], v = varOf(k); return d ? dName(d) + (v ? " · " + varL(v) : "") : (OPT[k][lang] || OPT[k].en || OPT[k].fr); };
 const optFr = k => { const d = byId[baseOf(k)], v = varOf(k); return d ? d.n + (v ? " · " + VARS[v].fr : "") : OPT[k].fr; };
 const optImg = k => { const d = byId[baseOf(k)]; return d ? (d.img ? d.id : "") : (OPT[k].img || ""); };
+
+const optDesc = k => { const d = byId[baseOf(k)]; return d ? [dSub(d), dDesc(d).split("|").join(" · ")].filter(Boolean).join(" · ") : ""; };
 const thumb = k => optImg(k) ? picSm(optImg(k), "(max-width:640px) 30vw, 170px") : `<span class="o-ph"></span>`;
 let fb = null;
 function openBuilder(id){
@@ -1230,10 +1241,11 @@ function renderBuilder(){
       <div class="sel-total"><b>${t("total")}</b><strong>${euro(f.p)}</strong></div>
       <button class="cta" type="button" data-addf>${HEART}<span>${t("addF")}</span></button>`;
   } else {
-    const s = steps[at], opts = STEP_OPTS[s.k](f), withImg = opts.some(optImg);
+    const s = steps[at], opts = STEP_OPTS[s.k](f), withImg = opts.some(optImg), rows = withImg && opts.some(optDesc);
     const hint = s.k === "salty" || s.k === "sweet" ? t(f.tier === "sig" ? "hintSig" : "hintMust") : t("hintAny");
     html = head(stepTitle(s), `${t("step")(at + 1, steps.length)} · ${hint}`) +
-      `<div class="fb-opts${withImg ? "" : " list"}">${opts.map(k => `<button class="opt${picks[at] === k ? " on" : ""}" type="button" data-pick="${k}" aria-pressed="${picks[at] === k}">${withImg ? thumb(k) : ""}<span>${esc(optLabel(k))}</span></button>`).join("")}</div>`;
+      `<div class="fb-opts${rows ? " rows" : withImg ? "" : " list"}">${opts.map(k => { const ds = rows ? optDesc(k) : "";
+        return `<button class="opt${picks[at] === k ? " on" : ""}" type="button" data-pick="${k}" aria-pressed="${picks[at] === k}">${withImg ? thumb(k) : ""}<span class="o-nm">${esc(optLabel(k))}${ds ? `<small class="o-ds">${esc(ds)}</small>` : ""}</span></button>`; }).join("")}</div>`;
   }
   const canBack = recap || at > 0;
   html += canBack ? `<button class="fb-back" type="button" data-fback>← ${t("back")}</button>` : "";
